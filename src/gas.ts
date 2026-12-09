@@ -17,6 +17,9 @@ export function calldataGas(data: Uint8Array): number {
 // Total gas for a plain transaction after EIP-7623. Data-heavy transactions that do little
 // execution pay the 10 gas per token floor instead of the standard rate.
 export function txGas(data: Uint8Array, executionGas = 0): number {
+  if (!Number.isSafeInteger(executionGas) || executionGas < 0) {
+    throw new Error(`executionGas must be a non-negative integer, got ${executionGas}`);
+  }
   const tokens = calldataTokens(data);
   return TX_BASE + Math.max(tokens * STANDARD_TOKEN_COST + executionGas, tokens * FLOOR_TOKEN_COST);
 }

@@ -21,3 +21,9 @@ test("execution-heavy transaction pays the standard rate", () => {
   const data = new Uint8Array(100).fill(1);
   assert.equal(txGas(data, 50_000), 21_000 + 400 * 4 + 50_000);
 });
+
+test("rejects execution gas that isn't a non-negative integer", () => {
+  for (const executionGas of [NaN, -1, 1.5, Infinity]) {
+    assert.throws(() => txGas(new Uint8Array(10), executionGas), /executionGas must be a non-negative integer/, `${executionGas}`);
+  }
+});

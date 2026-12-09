@@ -14,10 +14,17 @@ Small helpers for costing and packing rollup batch data. TypeScript, no dependen
 ```ts
 import { compressZeros, txGas, blobGas, packBlobs } from "calldata-pack";
 
+// Two ABI words: the uint256 42, then an address left-padded with 12 zero bytes.
+const batch = new Uint8Array(64);
+batch[31] = 42;
+batch.fill(0xab, 44);
+
 const packed = compressZeros(batch);
 console.log(txGas(batch), "->", txGas(packed));
 
-// wei, given the current base fee and blob base fee
+// Cost in wei at a 1 gwei base fee and a 1 wei blob base fee.
+const baseFee = 1_000_000_000n;
+const blobBaseFee = 1n;
 const asCalldata = BigInt(txGas(packed)) * baseFee;
 const asBlobs = BigInt(txGas(new Uint8Array())) * baseFee + BigInt(blobGas(packed)) * blobBaseFee;
 const blobs = packBlobs(packed);

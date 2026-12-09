@@ -24,7 +24,8 @@ export function packBlobs(data: Uint8Array): Uint8Array[] {
 }
 
 // Blobs carry no length, so the caller passes the original byte count (usually from the
-// batch header posted alongside).
+// batch header posted alongside). Every byte past that length has to be zero, as packBlobs
+// leaves it. Otherwise the same payload would have many valid encodings.
 export function unpackBlobs(blobs: Uint8Array[], length: number): Uint8Array {
   if (!Number.isSafeInteger(length) || length < 0) {
     throw new Error(`length must be a non-negative integer, got ${length}`);
@@ -34,14 +35,18 @@ export function unpackBlobs(blobs: Uint8Array[], length: number): Uint8Array {
   }
   const out = new Uint8Array(length);
   let written = 0;
-  for (const blob of blobs) {
+  for (const [b, blob] of blobs.entries()) {
     if (blob.length !== BLOB_BYTES) throw new Error(`blob is ${blob.length} bytes, expected ${BLOB_BYTES}`);
-    for (let el = 0; el < FIELD_ELEMENTS && written < length; el++) {
+    for (let el = 0; el < FIELD_ELEMENTS; el++) {
       const start = el * ELEMENT_BYTES;
       if (blob[start] !== 0) throw new Error(`field element ${el} has a non-zero top byte`);
       const take = Math.min(PAYLOAD_PER_ELEMENT, length - written);
       out.set(blob.subarray(start + 1, start + 1 + take), written);
       written += take;
+      const padding = blob.subarray(start + 1 + take, start + ELEMENT_BYTES);
+      if (padding.some((x) => x !== 0)) {
+        throw new Error(`blob ${b}, field element ${el} has non-zero padding past byte ${length}`);
+      }
     }
   }
   return out;

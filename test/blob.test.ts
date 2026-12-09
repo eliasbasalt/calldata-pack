@@ -42,3 +42,18 @@ test("rejects a length that isn't a non-negative integer", () => {
     assert.throws(() => unpackBlobs(blobs, length), /length must be a non-negative integer/, `length = ${length}`);
   }
 });
+
+test("rejects non-zero padding, so each payload has exactly one encoding", () => {
+  const data = bytes(40);
+  const [blob] = packBlobs(data);
+  const inLastElement = blob.slice();
+  inLastElement[32 + 1 + 9] = 1;
+  assert.throws(() => unpackBlobs([inLastElement], 40), /non-zero padding/);
+  const inUnusedElement = blob.slice();
+  inUnusedElement[5 * 32 + 3] = 1;
+  assert.throws(() => unpackBlobs([inUnusedElement], 40), /non-zero padding/);
+  const extra = new Uint8Array(BLOB_BYTES);
+  extra[100] = 1;
+  assert.throws(() => unpackBlobs([blob, extra], 40), /non-zero padding/);
+  assert.deepEqual(unpackBlobs([blob, new Uint8Array(BLOB_BYTES)], 40), data);
+});

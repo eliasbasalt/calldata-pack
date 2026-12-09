@@ -4,10 +4,8 @@
 
 Small helpers for costing and packing rollup batch data. TypeScript, no dependencies, runs directly on Node 23.6+.
 
-- `txGas(data, executionGas, { create })` gives the total gas for a transaction under EIP-7623, including the 10 gas per token floor that Pectra added for data-heavy transactions. Pass `create: true` when the data is initcode for a contract deployment, which adds 32,000 gas and EIP-3860's 2 gas per 32-byte word.
-- `compressZeros` / `decompressZeros` turns each run of zero bytes into `0x00` followed by a length byte. ABI-encoded batches are mostly zero padding, so this alone cuts calldata cost a lot for very little code.
-- `packBlobs` / `unpackBlobs` lays bytes out in EIP-4844 blobs with 31 payload bytes per 32-byte field element, so every element stays below the BLS12-381 modulus. That's 126,976 usable bytes per blob. `unpackBlobs` takes the original length and rejects any non-zero byte past it, so a payload has exactly one valid blob encoding.
-
+- `txGas(data, executionGas)` gives the total gas for a transaction under EIP-7623, including the 10 gas per token floor that Pectra added for data-heavy transactions.
+- `compressZeros` / `decompressZeros` turns each run of zero bytes into `0x00` followed by a length byte. ABI-encoded batches are mostly long runs of zero padding, so this cuts calldata cost a lot for very little code. Short runs go the other way; see below.
 - `packBlobs` / `unpackBlobs` lays bytes out in EIP-4844 blobs with 31 payload bytes per 32-byte field element, so every element stays below the BLS12-381 modulus. That's 126,976 usable bytes per blob.
 - `blobGas(data)` gives the blob gas for posting `data` that way: 131,072 per blob, whole blobs only. Blob gas is priced by the blob base fee, not the normal base fee, so to compare it with `txGas` multiply each by its own fee first.
 
@@ -25,7 +23,30 @@ const asBlobs = BigInt(txGas(new Uint8Array())) * baseFee + BigInt(blobGas(packe
 const blobs = packBlobs(packed);
 ```
 
-Install from the repo with `npm install github:eliasbasalt/calldata-pack`. npm 12 refuses git dependencies by default, so add `--allow-git=root` there, or put `allow-git=root` in your `.npmrc`. The `prepare` script turns `src/` into plain JavaScript in `dist/` with Node's built-in `stripTypeScriptTypes`, because Node refuses to strip types from files under `node_modules`. TypeScript users still get types from `src/`.
+## Install
+
+Nothing is on npm yet. Install from the repo:
+
+```sh
+npm install github:eliasbasalt/calldata-pack
+```
+
+The package ships TypeScript source with no build step. Node 23.6+ runs it directly from a checkout, which is how the tests run, but Node refuses to strip types from files under `node_modules`. So as a dependency it needs a bundler or a loader that handles `.ts`, such as Vite, esbuild or `tsx`. Plain `node` fails with `ERR_UNSUPPORTED_NODE_MODULES_TYPE_STRIPPING`.
+
+## API
+
+- `calldataTokens(data)`: EIP-2028 tokens, 1 per zero byte and 4 per non-zero byte.
+- `calldataGas(data)`: the standard calldata charge, 4 gas per token.
+- `txGas(data, executionGas = 0)`: 21,000 plus the larger of the standard charge with execution gas and the EIP-7623 floor of 10 gas per token. Contract creation and access lists aren't included.
+- `compressZeros(data)` / `decompressZeros(packed)`: the zero-run encoding. Runs longer than 255 are split. `decompressZeros` throws on a `0x00` with no length byte or a length of zero.
+- `packBlobs(data)` / `unpackBlobs(blobs, length)`: blob layout. `packBlobs` always returns at least one blob. `unpackBlobs` needs the original length because blobs don't carry one.
+- `BLOB_BYTES` (131,072) and `BLOB_CAPACITY` (126,976).
+
+## When zero-run encoding costs more
+
+An encoded run is always two bytes: `0x00`, which is 1 token, and the length, which is non-zero and so 4 tokens. That's 5 tokens whatever the length, while a raw run of k zeros is k tokens. Runs of 1 to 4 zeros get more expensive, 5 breaks even, and anything longer saves. A 31-byte run of ABI padding drops from 31 tokens to 5.
+
+So the encoding pays off on ABI-encoded data and sparse storage, and costs extra on dense data with scattered zero bytes, such as hashes, signatures and already-compressed payloads. Compare `calldataGas` before and after if you aren't sure.
 
 `npm test` runs the suite with `node --test`.
 

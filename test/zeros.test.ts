@@ -44,3 +44,14 @@ test("rejects truncated or zero-length runs", () => {
   assert.throws(() => decompressZeros(Uint8Array.from([1, 0])), /bad zero run/);
   assert.throws(() => decompressZeros(Uint8Array.from([0, 0])), /bad zero run/);
 });
+
+test("runs shorter than five zeros cost more after encoding", () => {
+  for (let run = 1; run <= 8; run++) {
+    const data = Uint8Array.from([1, ...new Uint8Array(run), 1]);
+    const before = calldataGas(data);
+    const after = calldataGas(compressZeros(data));
+    if (run < 5) assert.ok(after > before, `run = ${run}`);
+    if (run === 5) assert.equal(after, before);
+    if (run > 5) assert.ok(after < before, `run = ${run}`);
+  }
+});

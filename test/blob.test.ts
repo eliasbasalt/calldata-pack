@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { BLOB_BYTES, BLOB_CAPACITY, GAS_PER_BLOB, blobGas, packBlobs, unpackBlobs } from "../src/index.ts";
+import { BLOB_BYTES, BLOB_CAPACITY, GAS_PER_BLOB, blobGas, packBlobs, packBlobsFramed, unpackBlobs, unpackBlobsFramed } from "../src/index.ts";
 
 function bytes(n: number): Uint8Array {
   const out = new Uint8Array(n);
@@ -64,4 +64,19 @@ test("blob gas follows the number of blobs packBlobs produces", () => {
     assert.equal(blobGas(data), packBlobs(data).length * GAS_PER_BLOB, `n = ${n}`);
   }
   assert.equal(blobGas(bytes(BLOB_CAPACITY + 1)), 262_144);
+});
+
+test("framed blobs carry their own length", () => {
+  for (const n of [0, 1, BLOB_CAPACITY - 4, BLOB_CAPACITY - 3, 2 * BLOB_CAPACITY]) {
+    const data = bytes(n);
+    const blobs = packBlobsFramed(data);
+    assert.equal(blobs.length, Math.max(1, Math.ceil((n + 4) / BLOB_CAPACITY)), `n = ${n}`);
+    assert.deepEqual(unpackBlobsFramed(blobs), data);
+  }
+});
+
+test("framed unpack rejects a length the blobs can't hold", () => {
+  const [blob] = packBlobsFramed(bytes(10));
+  blob[1] = 0xff;
+  assert.throws(() => unpackBlobsFramed([blob]), /cannot hold/);
 });

@@ -58,3 +58,21 @@ export function unpackBlobs(blobs: Uint8Array[], length: number): Uint8Array {
   }
   return out;
 }
+
+// Self-describing variant: the first 4 bytes of the payload hold the data length (big-endian),
+// for callers with no batch header to carry it.
+export function packBlobsFramed(data: Uint8Array): Uint8Array[] {
+  const framed = new Uint8Array(4 + data.length);
+  new DataView(framed.buffer).setUint32(0, data.length);
+  framed.set(data, 4);
+  return packBlobs(framed);
+}
+
+export function unpackBlobsFramed(blobs: Uint8Array[]): Uint8Array {
+  const [first] = blobs;
+  if (first?.length !== BLOB_BYTES) throw new Error("framed data needs at least one full blob");
+  // The header sits in the first field element, after its zero top byte. unpackBlobs checks
+  // that byte and everything else.
+  const length = new DataView(first.buffer, first.byteOffset + 1, 4).getUint32(0);
+  return unpackBlobs(blobs, 4 + length).subarray(4);
+}

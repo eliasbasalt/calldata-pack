@@ -11,6 +11,8 @@ Small helpers for costing and packing rollup batch data. TypeScript, no dependen
 - `packBlobs` / `unpackBlobs` lays bytes out in EIP-4844 blobs with 31 payload bytes per 32-byte field element, so every element stays below the BLS12-381 modulus. That's 126,976 usable bytes per blob.
 - `blobGas(data)` gives the blob gas for posting `data` that way: 131,072 per blob, whole blobs only. Blob gas is priced by the blob base fee, not the normal base fee, so to compare it with `txGas` multiply each by its own fee first.
 
+- `packBlobsFramed` / `unpackBlobsFramed` do the same but put the data length in the first 4 bytes, so the blobs decode without a separate header. That costs 4 bytes of capacity.
+
 ```ts
 import { compressZeros, txGas, blobGas, packBlobs } from "calldata-pack";
 

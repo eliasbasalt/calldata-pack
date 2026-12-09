@@ -8,6 +8,13 @@ const PAYLOAD_PER_ELEMENT = 31;
 
 export const BLOB_BYTES = FIELD_ELEMENTS * ELEMENT_BYTES;
 export const BLOB_CAPACITY = FIELD_ELEMENTS * PAYLOAD_PER_ELEMENT;
+export const GAS_PER_BLOB = 131_072;
+
+// Blob gas for posting `data` with packBlobs. It's charged at the blob base fee, a separate
+// market from execution gas, so compare it with txGas only after multiplying each by its fee.
+export function blobGas(data: Uint8Array): number {
+  return Math.max(1, Math.ceil(data.length / BLOB_CAPACITY)) * GAS_PER_BLOB;
+}
 
 export function packBlobs(data: Uint8Array): Uint8Array[] {
   const count = Math.max(1, Math.ceil(data.length / BLOB_CAPACITY));

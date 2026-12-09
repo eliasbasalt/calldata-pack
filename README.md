@@ -8,11 +8,18 @@ Small helpers for costing and packing rollup batch data. TypeScript, no dependen
 - `compressZeros` / `decompressZeros` turns each run of zero bytes into `0x00` followed by a length byte. ABI-encoded batches are mostly zero padding, so this alone cuts calldata cost a lot for very little code.
 - `packBlobs` / `unpackBlobs` lays bytes out in EIP-4844 blobs with 31 payload bytes per 32-byte field element, so every element stays below the BLS12-381 modulus. That's 126,976 usable bytes per blob. `unpackBlobs` takes the original length and rejects any non-zero byte past it, so a payload has exactly one valid blob encoding.
 
+- `packBlobs` / `unpackBlobs` lays bytes out in EIP-4844 blobs with 31 payload bytes per 32-byte field element, so every element stays below the BLS12-381 modulus. That's 126,976 usable bytes per blob.
+- `blobGas(data)` gives the blob gas for posting `data` that way: 131,072 per blob, whole blobs only. Blob gas is priced by the blob base fee, not the normal base fee, so to compare it with `txGas` multiply each by its own fee first.
+
 ```ts
-import { compressZeros, txGas, packBlobs } from "calldata-pack";
+import { compressZeros, txGas, blobGas, packBlobs } from "calldata-pack";
 
 const packed = compressZeros(batch);
 console.log(txGas(batch), "->", txGas(packed));
+
+// wei, given the current base fee and blob base fee
+const asCalldata = BigInt(txGas(packed)) * baseFee;
+const asBlobs = BigInt(txGas(new Uint8Array())) * baseFee + BigInt(blobGas(packed)) * blobBaseFee;
 const blobs = packBlobs(packed);
 ```
 

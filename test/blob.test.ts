@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { BLOB_BYTES, BLOB_CAPACITY, packBlobs, unpackBlobs } from "../src/index.ts";
+import { BLOB_BYTES, BLOB_CAPACITY, GAS_PER_BLOB, blobGas, packBlobs, unpackBlobs } from "../src/index.ts";
 
 function bytes(n: number): Uint8Array {
   const out = new Uint8Array(n);
@@ -56,4 +56,12 @@ test("rejects non-zero padding, so each payload has exactly one encoding", () =>
   extra[100] = 1;
   assert.throws(() => unpackBlobs([blob, extra], 40), /non-zero padding/);
   assert.deepEqual(unpackBlobs([blob, new Uint8Array(BLOB_BYTES)], 40), data);
+});
+
+test("blob gas follows the number of blobs packBlobs produces", () => {
+  for (const n of [0, 1, BLOB_CAPACITY, BLOB_CAPACITY + 1, 3 * BLOB_CAPACITY]) {
+    const data = bytes(n);
+    assert.equal(blobGas(data), packBlobs(data).length * GAS_PER_BLOB, `n = ${n}`);
+  }
+  assert.equal(blobGas(bytes(BLOB_CAPACITY + 1)), 262_144);
 });

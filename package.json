@@ -1,6 +1,6 @@
 {
   "name": "calldata-pack",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Gas accounting and packing helpers for rollup batch data: calldata costs after EIP-7623, zero-run compression, EIP-4844 blob packing",
   "type": "module",
   "exports": { "types": "./src/index.ts", "default": "./dist/index.js" },
@@ -11,5 +11,7 @@
     "build": "node --disable-warning=ExperimentalWarning scripts/build.mjs",
     "prepare": "npm run build"
   },
+  "keywords": ["ethereum", "rollup", "calldata", "eip-4844", "eip-7623", "blobs", "gas"],
+  "repository": { "type": "git", "url": "git+https://github.com/eliasbasalt/calldata-pack.git" },
   "license": "MIT"
 }

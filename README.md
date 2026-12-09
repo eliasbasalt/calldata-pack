@@ -16,7 +16,7 @@ console.log(txGas(batch), "->", txGas(packed));
 const blobs = packBlobs(packed);
 ```
 
-Install from the repo with `npm install github:eliasbasalt/calldata-pack`. The `prepare` script turns `src/` into plain JavaScript in `dist/` with Node's built-in `stripTypeScriptTypes`, because Node refuses to strip types from files under `node_modules`. TypeScript users still get types from `src/`.
+Install from the repo with `npm install github:eliasbasalt/calldata-pack`. npm 12 refuses git dependencies by default, so add `--allow-git=root` there, or put `allow-git=root` in your `.npmrc`. The `prepare` script turns `src/` into plain JavaScript in `dist/` with Node's built-in `stripTypeScriptTypes`, because Node refuses to strip types from files under `node_modules`. TypeScript users still get types from `src/`.
 
 `npm test` runs the suite with `node --test`.
 

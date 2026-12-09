@@ -1,5 +1,7 @@
 # calldata-pack
 
+[![ci](https://github.com/eliasbasalt/calldata-pack/actions/workflows/ci.yml/badge.svg)](https://github.com/eliasbasalt/calldata-pack/actions/workflows/ci.yml)
+
 Small helpers for costing and packing rollup batch data. TypeScript, no dependencies, runs directly on Node 23.6+.
 
 - `txGas(data, executionGas)` gives the total gas for a transaction under EIP-7623, including the 10 gas per token floor that Pectra added for data-heavy transactions.

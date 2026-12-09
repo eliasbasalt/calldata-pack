@@ -1,0 +1,37 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { BLOB_BYTES, BLOB_CAPACITY, packBlobs, unpackBlobs } from "../src/index.ts";
+
+function bytes(n: number): Uint8Array {
+  const out = new Uint8Array(n);
+  for (let i = 0; i < n; i++) out[i] = (i * 7 + 3) & 0xff;
+  return out;
+}
+
+test("capacity", () => {
+  assert.equal(BLOB_BYTES, 131_072);
+  assert.equal(BLOB_CAPACITY, 126_976);
+});
+
+test("round trips across blob boundaries", () => {
+  for (const n of [0, 1, 31, 32, BLOB_CAPACITY - 1, BLOB_CAPACITY, BLOB_CAPACITY + 1, 3 * BLOB_CAPACITY]) {
+    const data = bytes(n);
+    const blobs = packBlobs(data);
+    assert.equal(blobs.length, Math.max(1, Math.ceil(n / BLOB_CAPACITY)), `n = ${n}`);
+    assert.deepEqual(unpackBlobs(blobs, n), data);
+  }
+});
+
+test("every field element keeps a zero top byte", () => {
+  const [blob] = packBlobs(new Uint8Array(BLOB_CAPACITY).fill(0xff));
+  for (let el = 0; el < 4096; el++) assert.equal(blob[el * 32], 0);
+});
+
+test("rejects malformed input", () => {
+  const [blob] = packBlobs(bytes(100));
+  assert.throws(() => unpackBlobs([blob], BLOB_CAPACITY + 1), /cannot hold/);
+  assert.throws(() => unpackBlobs([blob.subarray(1)], 10), /expected/);
+  const bad = blob.slice();
+  bad[32] = 1;
+  assert.throws(() => unpackBlobs([bad], 100), /non-zero top byte/);
+});

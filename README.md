@@ -1,0 +1,19 @@
+# calldata-pack
+
+Small helpers for costing and packing rollup batch data. TypeScript, no dependencies, runs directly on Node 23.6+.
+
+- `txGas(data, executionGas)` gives the total gas for a transaction under EIP-7623, including the 10 gas per token floor that Pectra added for data-heavy transactions.
+- `compressZeros` / `decompressZeros` turns each run of zero bytes into `0x00` followed by a length byte. ABI-encoded batches are mostly zero padding, so this alone cuts calldata cost a lot for very little code.
+- `packBlobs` / `unpackBlobs` lays bytes out in EIP-4844 blobs with 31 payload bytes per 32-byte field element, so every element stays below the BLS12-381 modulus. That's 126,976 usable bytes per blob.
+
+```ts
+import { compressZeros, txGas, packBlobs } from "calldata-pack";
+
+const packed = compressZeros(batch);
+console.log(txGas(batch), "->", txGas(packed));
+const blobs = packBlobs(packed);
+```
+
+`npm test` runs the suite with `node --test`.
+
+MIT licensed.

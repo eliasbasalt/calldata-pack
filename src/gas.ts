@@ -1,0 +1,22 @@
+const TX_BASE = 21_000;
+const STANDARD_TOKEN_COST = 4;
+const FLOOR_TOKEN_COST = 10;
+
+// EIP-2028 counts a zero byte as one token and a non-zero byte as four.
+export function calldataTokens(data: Uint8Array): number {
+  let tokens = 0;
+  for (const b of data) tokens += b === 0 ? 1 : 4;
+  return tokens;
+}
+
+// Calldata cost before execution, pre-Pectra: 4 gas per zero byte, 16 per non-zero.
+export function calldataGas(data: Uint8Array): number {
+  return calldataTokens(data) * STANDARD_TOKEN_COST;
+}
+
+// Total gas for a plain transaction after EIP-7623. Data-heavy transactions that do little
+// execution pay the 10 gas per token floor instead of the standard rate.
+export function txGas(data: Uint8Array, executionGas = 0): number {
+  const tokens = calldataTokens(data);
+  return TX_BASE + Math.max(tokens * STANDARD_TOKEN_COST + executionGas, tokens * FLOOR_TOKEN_COST);
+}

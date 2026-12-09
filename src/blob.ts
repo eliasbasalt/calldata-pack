@@ -1,0 +1,45 @@
+// EIP-4844 blobs are 4096 field elements of 32 bytes. Each element has to be below the
+// BLS12-381 scalar modulus, so the simple safe layout keeps the top byte of every element zero
+// and puts 31 bytes of payload in the rest.
+
+const FIELD_ELEMENTS = 4096;
+const ELEMENT_BYTES = 32;
+const PAYLOAD_PER_ELEMENT = 31;
+
+export const BLOB_BYTES = FIELD_ELEMENTS * ELEMENT_BYTES;
+export const BLOB_CAPACITY = FIELD_ELEMENTS * PAYLOAD_PER_ELEMENT;
+
+export function packBlobs(data: Uint8Array): Uint8Array[] {
+  const count = Math.max(1, Math.ceil(data.length / BLOB_CAPACITY));
+  const blobs: Uint8Array[] = [];
+  for (let b = 0; b < count; b++) {
+    const blob = new Uint8Array(BLOB_BYTES);
+    const chunk = data.subarray(b * BLOB_CAPACITY, (b + 1) * BLOB_CAPACITY);
+    for (let off = 0, el = 0; off < chunk.length; off += PAYLOAD_PER_ELEMENT, el++) {
+      blob.set(chunk.subarray(off, off + PAYLOAD_PER_ELEMENT), el * ELEMENT_BYTES + 1);
+    }
+    blobs.push(blob);
+  }
+  return blobs;
+}
+
+// Blobs carry no length, so the caller passes the original byte count (usually from the
+// batch header posted alongside).
+export function unpackBlobs(blobs: Uint8Array[], length: number): Uint8Array {
+  if (length > blobs.length * BLOB_CAPACITY) {
+    throw new Error(`${blobs.length} blob(s) cannot hold ${length} bytes`);
+  }
+  const out = new Uint8Array(length);
+  let written = 0;
+  for (const blob of blobs) {
+    if (blob.length !== BLOB_BYTES) throw new Error(`blob is ${blob.length} bytes, expected ${BLOB_BYTES}`);
+    for (let el = 0; el < FIELD_ELEMENTS && written < length; el++) {
+      const start = el * ELEMENT_BYTES;
+      if (blob[start] !== 0) throw new Error(`field element ${el} has a non-zero top byte`);
+      const take = Math.min(PAYLOAD_PER_ELEMENT, length - written);
+      out.set(blob.subarray(start + 1, start + 1 + take), written);
+      written += take;
+    }
+  }
+  return out;
+}

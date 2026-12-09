@@ -1,0 +1,12 @@
+{
+  "name": "calldata-pack",
+  "version": "0.1.0",
+  "description": "Gas accounting and packing helpers for rollup batch data: calldata costs after EIP-7623, zero-run compression, EIP-4844 blob packing",
+  "type": "module",
+  "exports": "./src/index.ts",
+  "engines": { "node": ">=23.6" },
+  "scripts": {
+    "test": "node --test"
+  },
+  "license": "MIT"
+}

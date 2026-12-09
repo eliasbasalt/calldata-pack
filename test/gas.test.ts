@@ -37,3 +37,16 @@ test("a large create can still hit the floor", () => {
   const initcode = new Uint8Array(20_000).fill(1);
   assert.equal(txGas(initcode, 0, { create: true }), 21_000 + 80_000 * 10);
 });
+
+test("access list entries add to the standard side only", () => {
+  const data = new Uint8Array(100).fill(1);
+  const accessList = { addresses: 2, storageKeys: 3 };
+  assert.equal(txGas(data, 0, { accessList }), 21_000 + Math.max(400 * 4 + 2 * 2_400 + 3 * 1_900, 400 * 10));
+  const heavy = new Uint8Array(10_000).fill(1);
+  assert.equal(txGas(heavy, 0, { accessList }), 21_000 + 40_000 * 10);
+});
+
+test("rejects a negative or fractional access list size", () => {
+  assert.throws(() => txGas(new Uint8Array(), 0, { accessList: { addresses: -1, storageKeys: 0 } }), /accessList.addresses/);
+  assert.throws(() => txGas(new Uint8Array(), 0, { accessList: { addresses: 0, storageKeys: 0.5 } }), /accessList.storageKeys/);
+});

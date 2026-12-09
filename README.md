@@ -72,7 +72,7 @@ Pass your own batch as a hex file, and the base fee and blob base fee in gwei: `
 | --- | --- |
 | `calldataTokens(data)` | EIP-2028 tokens: 1 per zero byte, 4 per non-zero byte. |
 | `calldataGas(data)` | The standard calldata charge, 4 gas per token. |
-| `txGas(data, executionGas = 0, { create = false } = {})` | Total transaction gas after EIP-7623: 21,000 plus the larger of the standard charge with execution gas and the floor of 10 gas per token. With `create`, adds 32,000 and EIP-3860's 2 gas per 32-byte word of initcode. Throws if `executionGas` isn't a non-negative integer. Access lists aren't included. |
+| `txGas(data, executionGas = 0, { create, accessList } = {})` | Total transaction gas after EIP-7623: 21,000 plus the larger of the standard charge with execution gas and the floor of 10 gas per token. With `create`, adds 32,000 and EIP-3860's 2 gas per 32-byte word of initcode. With `accessList: { addresses, storageKeys }`, adds EIP-2930's 2,400 per address and 1,900 per key. Both extras count toward the standard charge only, never the floor. Throws on counts that aren't non-negative integers. |
 
 ### Zero-run encoding
 

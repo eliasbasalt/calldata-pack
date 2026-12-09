@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `txGas(data, executionGas, { accessList: { addresses, storageKeys } })` prices EIP-2930 access lists.
+
 ## 0.2.0
 
 ### Fixed

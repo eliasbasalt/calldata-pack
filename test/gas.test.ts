@@ -27,3 +27,13 @@ test("rejects execution gas that isn't a non-negative integer", () => {
     assert.throws(() => txGas(new Uint8Array(10), executionGas), /executionGas must be a non-negative integer/, `${executionGas}`);
   }
 });
+
+test("contract creation adds the create charge and initcode words", () => {
+  const initcode = new Uint8Array(100).fill(1);
+  assert.equal(txGas(initcode, 0, { create: true }), 21_000 + 400 * 4 + 32_000 + 4 * 2);
+});
+
+test("a large create can still hit the floor", () => {
+  const initcode = new Uint8Array(20_000).fill(1);
+  assert.equal(txGas(initcode, 0, { create: true }), 21_000 + 80_000 * 10);
+});

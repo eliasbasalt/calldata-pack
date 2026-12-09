@@ -35,3 +35,10 @@ test("rejects malformed input", () => {
   bad[32] = 1;
   assert.throws(() => unpackBlobs([bad], 100), /non-zero top byte/);
 });
+
+test("rejects a length that isn't a non-negative integer", () => {
+  const blobs = packBlobs(bytes(100));
+  for (const length of [NaN, -1, 1.5, Infinity]) {
+    assert.throws(() => unpackBlobs(blobs, length), /length must be a non-negative integer/, `length = ${length}`);
+  }
+});

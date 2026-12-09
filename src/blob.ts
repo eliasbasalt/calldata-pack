@@ -26,6 +26,9 @@ export function packBlobs(data: Uint8Array): Uint8Array[] {
 // Blobs carry no length, so the caller passes the original byte count (usually from the
 // batch header posted alongside).
 export function unpackBlobs(blobs: Uint8Array[], length: number): Uint8Array {
+  if (!Number.isSafeInteger(length) || length < 0) {
+    throw new Error(`length must be a non-negative integer, got ${length}`);
+  }
   if (length > blobs.length * BLOB_CAPACITY) {
     throw new Error(`${blobs.length} blob(s) cannot hold ${length} bytes`);
   }

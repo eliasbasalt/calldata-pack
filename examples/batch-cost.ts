@@ -30,7 +30,8 @@ function sampleBatch(transfers: number): Uint8Array {
 }
 
 function fromHex(text: string): Uint8Array {
-  const hex = text.trim().replace(/^0x/, "");
+  // Hex dumps are usually wrapped across lines, so whitespace anywhere is ignored.
+  const hex = text.replace(/\s+/g, "").replace(/^0x/i, "");
   if (hex.length % 2 !== 0 || /[^0-9a-f]/i.test(hex)) throw new Error("batch file must be hex");
   return Uint8Array.from(hex.match(/../g) ?? [], (h) => parseInt(h, 16));
 }

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- `examples/batch-cost.ts` rejected hex files wrapped across lines, which is how most hex dumps come. It now ignores whitespace anywhere and accepts an uppercase `0X` prefix.
+
 ## 0.2.0
 
 ### Fixed

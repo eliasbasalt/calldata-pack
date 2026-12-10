@@ -18,3 +18,7 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: node examples/batch-cost.ts
+      - name: batch-cost reads wrapped hex
+        run: |
+          { echo "0X$(printf 'ab00%.0s' $(seq 32))"; printf '00cd%.0s' $(seq 32); echo; } > wrapped.hex
+          node examples/batch-cost.ts wrapped.hex | grep -q "^batch 128 bytes"

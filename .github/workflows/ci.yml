@@ -15,6 +15,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node }}
+      - run: npm ci
       - run: npm test
-      - run: npm run build
+      - name: types resolve for a TypeScript consumer
+        run: |
+          mkdir -p ../consumer && cd ../consumer
+          npm init -y > /dev/null
+          npm install ../calldata-pack typescript@5
+          echo 'import { txGas } from "calldata-pack";' > app.ts
+          echo 'const g: number = txGas(new Uint8Array(4));' >> app.ts
+          npx tsc --module nodenext --moduleResolution nodenext --strict --noEmit app.ts
       - run: node examples/batch-cost.ts

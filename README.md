@@ -44,7 +44,7 @@ npm install github:eliasbasalt/calldata-pack
 
 npm 12 refuses git dependencies by default, so add `--allow-git=root` or put `allow-git=root` in your `.npmrc`.
 
-On install, a `prepare` script turns `src/` into plain JavaScript in `dist/` with Node's built-in `stripTypeScriptTypes`, because Node won't strip types from files under `node_modules`. TypeScript users get types straight from `src/`. Requires Node 23.6 or later.
+On install, a `prepare` script compiles `src/` with TypeScript into JavaScript and `.d.ts` declarations in `dist/`, because Node won't strip types from files under `node_modules` and TypeScript won't import `.ts` paths from a dependency without extra compiler flags. TypeScript is the only dev dependency; the package has no runtime dependencies. Requires Node 23.6 or later.
 
 ## Example: pricing a batch
 

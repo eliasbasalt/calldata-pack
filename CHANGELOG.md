@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- TypeScript projects that installed the package got TS5097 errors ("An import path can only end with a '.ts' extension") from its source files. The build now runs `tsc` and ships `.d.ts` declarations in `dist/`, and `types` points there. TypeScript is a dev dependency; the build script that used Node's `stripTypeScriptTypes` is gone.
+
 ## 0.2.0
 
 ### Fixed

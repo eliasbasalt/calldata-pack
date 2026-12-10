@@ -91,6 +91,12 @@ Pass your own batch as a hex file, and the base fee and blob base fee in gwei: `
 | `blobGas(data)` | Blob gas for posting `data` with `packBlobs`: 131,072 per blob. Priced by the blob base fee, not the normal base fee. |
 | `BLOB_BYTES`, `BLOB_CAPACITY`, `GAS_PER_BLOB` | 131,072; 126,976; 131,072. |
 
+## Test vectors
+
+[`test-vectors.json`](test-vectors.json) holds known answers for checking another implementation, such as a batch poster written in another language: transaction gas for six cases covering the floor, the standard rate and contract creation, six zero-run encodings, and the byte layout of the first four field elements of a blob.
+
+A test regenerates the file and fails if it drifts. [`scripts/check_vectors.py`](scripts/check_vectors.py) recomputes every value from the EIPs in plain Python, sharing no code with the package, and CI runs it.
+
 ## When zero-run encoding costs more
 
 An encoded run is always two bytes: `0x00`, which is 1 token, and a non-zero length byte, which is 4. That's 5 tokens whatever the length, while a raw run of k zeros costs k tokens. So runs of 1 to 4 zeros get more expensive, 5 breaks even, and anything longer saves. A 31-byte run of ABI padding drops from 31 tokens to 5.

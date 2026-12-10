@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `test-vectors.json`, known answers for gas, zero-run encoding and blob layout. A test keeps it in sync, and `scripts/check_vectors.py` recomputes it from the EIPs in Python in CI.
+
 ## 0.2.0
 
 ### Fixed

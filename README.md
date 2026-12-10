@@ -101,6 +101,10 @@ The encoding pays off on ABI-encoded data and sparse storage, and costs extra on
 
 A blob can hold the same payload with different bytes in the padding after it. If the decoder ignored those bytes, a single batch would have many valid encodings, and anything that hashes or signs blobs would see different values for the same data. `unpackBlobs` rejects any non-zero byte that `packBlobs` would have left as zero, so each payload has exactly one encoding.
 
+## Security
+
+See [SECURITY.md](SECURITY.md) for what the package does and doesn't guarantee, and how to report a problem privately.
+
 ## Changelog and license
 
 See [CHANGELOG.md](CHANGELOG.md). MIT licensed.

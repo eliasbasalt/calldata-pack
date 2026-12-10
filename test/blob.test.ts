@@ -80,3 +80,12 @@ test("framed unpack rejects a length the blobs can't hold", () => {
   blob[1] = 0xff;
   assert.throws(() => unpackBlobsFramed([blob]), /cannot hold/);
 });
+
+test("framed blob gas counts the header", () => {
+  for (const n of [0, BLOB_CAPACITY - 5, BLOB_CAPACITY - 4, BLOB_CAPACITY - 2, BLOB_CAPACITY]) {
+    const data = bytes(n);
+    assert.equal(blobGas(data, { framed: true }), packBlobsFramed(data).length * GAS_PER_BLOB, `n = ${n}`);
+  }
+  assert.equal(blobGas(bytes(BLOB_CAPACITY - 2)), GAS_PER_BLOB);
+  assert.equal(blobGas(bytes(BLOB_CAPACITY - 2), { framed: true }), 2 * GAS_PER_BLOB);
+});

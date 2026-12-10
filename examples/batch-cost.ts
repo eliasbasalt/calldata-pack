@@ -47,7 +47,7 @@ if (unpackBlobsFramed(blobs).length !== packed.length) throw new Error("blob rou
 const options = [
   { name: "calldata", gas: txGas(batch), blobGas: 0 },
   { name: "calldata, zero-compressed", gas: txGas(packed), blobGas: 0 },
-  { name: `blobs (${blobs.length}), zero-compressed`, gas: txGas(new Uint8Array()), blobGas: blobGas(packed) },
+  { name: `blobs (${blobs.length}), zero-compressed`, gas: txGas(new Uint8Array()), blobGas: blobGas(packed, { framed: true }) },
 ].map((o) => ({ ...o, wei: BigInt(o.gas) * baseFee + BigInt(o.blobGas) * blobBaseFee }));
 
 const eth = (wei: bigint) => (Number(wei / GWEI) / 1e9).toFixed(6);

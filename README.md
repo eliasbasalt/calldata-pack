@@ -88,7 +88,7 @@ Pass your own batch as a hex file, and the base fee and blob base fee in gwei: `
 | `packBlobs(data)` | Blobs of 4096 field elements, 31 payload bytes each, top byte zero. Always at least one blob. |
 | `unpackBlobs(blobs, length)` | The original bytes. Blobs carry no length, so the caller supplies it. Rejects a non-zero top byte, any non-zero byte past `length`, wrong-sized blobs, and a length that isn't a non-negative integer. |
 | `packBlobsFramed(data)`, `unpackBlobsFramed(blobs)` | The same with the length in the first 4 bytes, for when there's no batch header to carry it. |
-| `blobGas(data)` | Blob gas for posting `data` with `packBlobs`: 131,072 per blob. Priced by the blob base fee, not the normal base fee. |
+| `blobGas(data, { framed })` | Blob gas for posting `data` with `packBlobs`, or with `packBlobsFramed` when `framed` is set: 131,072 per blob. The 4-byte frame header can push data that just fits into one more blob. Priced by the blob base fee, not the normal base fee. |
 | `BLOB_BYTES`, `BLOB_CAPACITY`, `GAS_PER_BLOB` | 131,072; 126,976; 131,072. |
 
 ## When zero-run encoding costs more

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- `examples/batch-cost.ts` underpriced blobs when the batch came within 4 bytes of a blob boundary: it packs with `packBlobsFramed` but priced the unframed length. `blobGas(data, { framed: true })` now counts the header, and the example uses it.
+
 ## 0.2.0
 
 ### Fixed

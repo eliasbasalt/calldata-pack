@@ -6,6 +6,10 @@
 
 - TypeScript projects that installed the package got TS5097 errors ("An import path can only end with a '.ts' extension") from its source files. The build now runs `tsc` and ships `.d.ts` declarations in `dist/`, and `types` points there. TypeScript is a dev dependency; the build script that used Node's `stripTypeScriptTypes` is gone.
 
+### Added
+
+- `npm run typecheck` checks the source, tests and examples with `tsc`, and CI runs it. The build sets `types: []`, so stray type packages in a parent folder can't break `npm install`.
+
 ## 0.2.0
 
 ### Fixed

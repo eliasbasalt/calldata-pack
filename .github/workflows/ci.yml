@@ -16,6 +16,7 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       - run: npm ci
+      - run: npm run typecheck
       - run: npm test
       - name: types resolve for a TypeScript consumer
         run: |

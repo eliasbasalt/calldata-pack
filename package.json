@@ -9,10 +9,11 @@
   "scripts": {
     "test": "node --test",
     "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
     "prepare": "npm run build"
   },
   "keywords": ["ethereum", "rollup", "calldata", "eip-4844", "eip-7623", "blobs", "gas"],
   "repository": { "type": "git", "url": "git+https://github.com/eliasbasalt/calldata-pack.git" },
-  "devDependencies": { "typescript": "^5.9.3" },
+  "devDependencies": { "@types/node": "^24.19.4", "typescript": "^5.9.3" },
   "license": "MIT"
 }

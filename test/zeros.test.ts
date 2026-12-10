@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { calldataGas, compressZeros, decompressZeros } from "../src/index.ts";
+import { calldataGas, calldataTokens, compressZeros, decodeBatch, decompressZeros, encodeBatch } from "../src/index.ts";
 
 function roundTrip(data: Uint8Array) {
   assert.deepEqual(decompressZeros(compressZeros(data)), data);
@@ -54,4 +54,23 @@ test("runs shorter than five zeros cost more after encoding", () => {
     if (run === 5) assert.equal(after, before);
     if (run > 5) assert.ok(after < before, `run = ${run}`);
   }
+});
+
+test("encodeBatch picks the cheaper encoding and round trips", () => {
+  const abi = new Uint8Array(64);
+  abi[31] = 42;
+  abi.fill(0xab, 44);
+  const dense = Uint8Array.from({ length: 200 }, (_, i) => (i % 7 === 0 ? 0 : 1 + (i % 250)));
+  for (const [data, tag] of [[abi, 0x02], [dense, 0x01], [new Uint8Array(), 0x01]] as const) {
+    const encoded = encodeBatch(data);
+    assert.equal(encoded[0], tag);
+    assert.deepEqual(decodeBatch(encoded), data);
+    const best = Math.min(calldataTokens(data), calldataTokens(compressZeros(data)));
+    assert.equal(calldataTokens(encoded), best + 4);
+  }
+});
+
+test("decodeBatch rejects an unknown tag", () => {
+  assert.throws(() => decodeBatch(Uint8Array.from([0x03, 1, 2])), /unknown batch encoding tag 3/);
+  assert.throws(() => decodeBatch(new Uint8Array()), /unknown batch encoding tag undefined/);
 });

@@ -80,6 +80,7 @@ Pass your own batch as a hex file, and the base fee and blob base fee in gwei: `
 | --- | --- |
 | `compressZeros(data)` | Each run of zero bytes becomes `0x00` and a length byte. Runs longer than 255 are split. |
 | `decompressZeros(packed)` | The original bytes. Throws on a `0x00` with no length byte, or a length of zero. |
+| `encodeBatch(data)`, `decodeBatch(encoded)` | Picks whichever of raw and zero-compressed costs fewer tokens and prefixes a tag byte saying which, so dense data never pays the zero-run penalty. The tag costs 4 tokens. |
 
 ### Blobs
 

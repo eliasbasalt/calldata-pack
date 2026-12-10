@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `encodeBatch` and `decodeBatch`: a tagged encoding that uses zero-run compression only when it's cheaper, so dense batches don't pay for it.
+
 ## 0.2.0
 
 ### Fixed

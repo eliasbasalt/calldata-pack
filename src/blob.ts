@@ -6,16 +6,31 @@ const FIELD_ELEMENTS = 4096;
 const ELEMENT_BYTES = 32;
 const PAYLOAD_PER_ELEMENT = 31;
 
+/**
+ * Size of one EIP-4844 blob: 4096 field elements of 32 bytes.
+ */
 export const BLOB_BYTES = FIELD_ELEMENTS * ELEMENT_BYTES;
+/**
+ * Payload bytes per blob with the 31-bytes-per-element layout `packBlobs` uses.
+ */
 export const BLOB_CAPACITY = FIELD_ELEMENTS * PAYLOAD_PER_ELEMENT;
+/**
+ * Blob gas charged per blob, priced at the blob base fee.
+ */
 export const GAS_PER_BLOB = 131_072;
 
-// Blob gas for posting `data` with packBlobs. It's charged at the blob base fee, a separate
-// market from execution gas, so compare it with txGas only after multiplying each by its fee.
+/**
+ * Blob gas for posting `data` with packBlobs. It's charged at the blob base fee, a separate
+ * market from execution gas, so compare it with txGas only after multiplying each by its fee.
+ */
 export function blobGas(data: Uint8Array): number {
   return Math.max(1, Math.ceil(data.length / BLOB_CAPACITY)) * GAS_PER_BLOB;
 }
 
+/**
+ * Lays `data` out in blobs, 31 payload bytes per field element with a zero top byte, so every
+ * element is below the BLS12-381 modulus. Always returns at least one blob.
+ */
 export function packBlobs(data: Uint8Array): Uint8Array[] {
   const count = Math.max(1, Math.ceil(data.length / BLOB_CAPACITY));
   const blobs: Uint8Array[] = [];
@@ -30,9 +45,11 @@ export function packBlobs(data: Uint8Array): Uint8Array[] {
   return blobs;
 }
 
-// Blobs carry no length, so the caller passes the original byte count (usually from the
-// batch header posted alongside). Every byte past that length has to be zero, as packBlobs
-// leaves it. Otherwise the same payload would have many valid encodings.
+/**
+ * Blobs carry no length, so the caller passes the original byte count (usually from the
+ * batch header posted alongside). Every byte past that length has to be zero, as packBlobs
+ * leaves it. Otherwise the same payload would have many valid encodings.
+ */
 export function unpackBlobs(blobs: Uint8Array[], length: number): Uint8Array {
   if (!Number.isSafeInteger(length) || length < 0) {
     throw new Error(`length must be a non-negative integer, got ${length}`);
@@ -59,8 +76,10 @@ export function unpackBlobs(blobs: Uint8Array[], length: number): Uint8Array {
   return out;
 }
 
-// Self-describing variant: the first 4 bytes of the payload hold the data length (big-endian),
-// for callers with no batch header to carry it.
+/**
+ * Self-describing variant: the first 4 bytes of the payload hold the data length (big-endian),
+ * for callers with no batch header to carry it.
+ */
 export function packBlobsFramed(data: Uint8Array): Uint8Array[] {
   const framed = new Uint8Array(4 + data.length);
   new DataView(framed.buffer).setUint32(0, data.length);
@@ -68,6 +87,9 @@ export function packBlobsFramed(data: Uint8Array): Uint8Array[] {
   return packBlobs(framed);
 }
 
+/**
+ * Inverse of `packBlobsFramed`: reads the length from the first 4 bytes and unpacks that much.
+ */
 export function unpackBlobsFramed(blobs: Uint8Array[]): Uint8Array {
   const [first] = blobs;
   if (first?.length !== BLOB_BYTES) throw new Error("framed data needs at least one full blob");

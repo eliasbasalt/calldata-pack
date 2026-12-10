@@ -2,6 +2,10 @@
 // zero byte still costs gas, so each run of zeros becomes 0x00 followed by its length (1-255).
 // Non-zero bytes pass through unchanged.
 
+/**
+ * Encodes every run of zero bytes as `0x00` and its length (1-255); other bytes pass through.
+ * Runs longer than 255 are split. See the README for when this costs more than it saves.
+ */
 export function compressZeros(data: Uint8Array): Uint8Array {
   const out: number[] = [];
   let i = 0;
@@ -20,6 +24,9 @@ export function compressZeros(data: Uint8Array): Uint8Array {
   return Uint8Array.from(out);
 }
 
+/**
+ * Inverse of `compressZeros`. Throws on a `0x00` with no length byte or a length of zero.
+ */
 export function decompressZeros(packed: Uint8Array): Uint8Array {
   const out: number[] = [];
   for (let i = 0; i < packed.length; i++) {

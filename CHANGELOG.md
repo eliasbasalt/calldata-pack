@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Documentation
+
+- Every export has a JSDoc comment, so editors show its documentation on hover. Six were plain `//` comments that editors ignore, and seven had none.
+
 ## 0.2.0
 
 ### Fixed

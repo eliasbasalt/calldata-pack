@@ -35,10 +35,19 @@ function fromHex(text: string): Uint8Array {
   return Uint8Array.from(hex.match(/../g) ?? [], (h) => parseInt(h, 16));
 }
 
+function gweiToWei(text: string, name: string): bigint {
+  const gwei = Number(text);
+  if (text.trim() === "" || !Number.isFinite(gwei) || gwei < 0) {
+    console.error(`${name} must be a non-negative number of gwei, got "${text}"`);
+    process.exit(2);
+  }
+  return BigInt(Math.round(gwei * 1e9));
+}
+
 const [file, baseGwei = "10", blobGwei = "1"] = process.argv.slice(2);
 const batch = file ? fromHex(readFileSync(file, "utf8")) : sampleBatch(500);
-const baseFee = BigInt(Math.round(Number(baseGwei) * 1e9));
-const blobBaseFee = BigInt(Math.round(Number(blobGwei) * 1e9));
+const baseFee = gweiToWei(baseGwei, "base fee");
+const blobBaseFee = gweiToWei(blobGwei, "blob base fee");
 
 const packed = compressZeros(batch);
 const blobs = packBlobsFramed(packed);

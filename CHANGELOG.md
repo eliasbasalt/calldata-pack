@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- `examples/batch-cost.ts` rejects a fee that isn't a non-negative number. A negative fee used to produce a ranking, and a non-number failed with a `BigInt` conversion error.
+
 ## 0.2.0
 
 ### Fixed

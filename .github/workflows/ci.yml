@@ -18,3 +18,7 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: node examples/batch-cost.ts
+      - name: batch-cost rejects bad fees
+        run: |
+          ! node examples/batch-cost.ts "" abc
+          ! node examples/batch-cost.ts "" 10 -1

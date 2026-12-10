@@ -55,3 +55,12 @@ test("runs shorter than five zeros cost more after encoding", () => {
     if (run > 5) assert.ok(after < before, `run = ${run}`);
   }
 });
+
+test("worst case grows by half, and never past it", () => {
+  for (const n of [1, 2, 3, 101, 1000]) {
+    const lone = Uint8Array.from({ length: n }, (_, i) => (i % 2 === 0 ? 0 : 7));
+    const packed = compressZeros(lone);
+    assert.ok(packed.length <= n + Math.ceil(n / 2), `n = ${n}`);
+    assert.deepEqual(decompressZeros(packed), lone);
+  }
+});

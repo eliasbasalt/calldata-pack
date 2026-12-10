@@ -3,11 +3,14 @@
 // Non-zero bytes pass through unchanged.
 
 export function compressZeros(data: Uint8Array): Uint8Array {
-  const out: number[] = [];
+  // The worst case is a lone zero between non-zero bytes: 2 input bytes become 3, so the output
+  // never exceeds 1.5 times the input.
+  const out = new Uint8Array(data.length + Math.ceil(data.length / 2));
+  let o = 0;
   let i = 0;
   while (i < data.length) {
     if (data[i] !== 0) {
-      out.push(data[i++]);
+      out[o++] = data[i++];
       continue;
     }
     let run = 0;
@@ -15,9 +18,10 @@ export function compressZeros(data: Uint8Array): Uint8Array {
       run++;
       i++;
     }
-    out.push(0, run);
+    out[o++] = 0;
+    out[o++] = run;
   }
-  return Uint8Array.from(out);
+  return out.slice(0, o);
 }
 
 export function decompressZeros(packed: Uint8Array): Uint8Array {

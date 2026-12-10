@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `decompressZeros(packed, { maxLength })` refuses output larger than `maxLength` before allocating it, since 2 input bytes can expand to 255.
+
 ## 0.2.0
 
 ### Fixed

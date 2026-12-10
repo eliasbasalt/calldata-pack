@@ -20,18 +20,29 @@ export function compressZeros(data: Uint8Array): Uint8Array {
   return Uint8Array.from(out);
 }
 
-export function decompressZeros(packed: Uint8Array): Uint8Array {
-  const out: number[] = [];
+// Every 2 input bytes can expand to 255 output bytes, so a hostile batch of 1 MB decodes to
+// about 127 MB. The output size is counted before anything is allocated; pass `maxLength` to
+// refuse batches larger than you're willing to hold.
+export function decompressZeros(packed: Uint8Array, { maxLength = Infinity } = {}): Uint8Array {
+  let length = 0;
   for (let i = 0; i < packed.length; i++) {
     if (packed[i] !== 0) {
-      out.push(packed[i]);
+      length++;
       continue;
     }
     const run = packed[++i];
     if (run === undefined || run === 0) {
       throw new Error(`bad zero run at offset ${i - 1}`);
     }
-    for (let k = 0; k < run; k++) out.push(0);
+    length += run;
   }
-  return Uint8Array.from(out);
+  if (length > maxLength) {
+    throw new Error(`decompressed size ${length} exceeds maxLength ${maxLength}`);
+  }
+  const out = new Uint8Array(length);
+  for (let i = 0, o = 0; i < packed.length; i++) {
+    if (packed[i] !== 0) out[o++] = packed[i];
+    else o += packed[++i];
+  }
+  return out;
 }

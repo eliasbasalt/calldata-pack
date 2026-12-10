@@ -55,3 +55,11 @@ test("runs shorter than five zeros cost more after encoding", () => {
     if (run > 5) assert.ok(after < before, `run = ${run}`);
   }
 });
+
+test("maxLength refuses oversized output before allocating it", () => {
+  const bomb = new Uint8Array(2000);
+  for (let i = 0; i < bomb.length; i += 2) bomb[i + 1] = 255;
+  assert.equal(decompressZeros(bomb).length, 255_000);
+  assert.throws(() => decompressZeros(bomb, { maxLength: 100_000 }), /exceeds maxLength 100000/);
+  assert.equal(decompressZeros(compressZeros(new Uint8Array(300)), { maxLength: 300 }).length, 300);
+});

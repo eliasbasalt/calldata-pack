@@ -79,7 +79,7 @@ Pass your own batch as a hex file, and the base fee and blob base fee in gwei: `
 | Function | Returns |
 | --- | --- |
 | `compressZeros(data)` | Each run of zero bytes becomes `0x00` and a length byte. Runs longer than 255 are split. |
-| `decompressZeros(packed)` | The original bytes. Throws on a `0x00` with no length byte, or a length of zero. |
+| `decompressZeros(packed, { maxLength })` | The original bytes. Throws on a `0x00` with no length byte, a length of zero, or an output longer than `maxLength`. Two input bytes can expand to 255, so set `maxLength` for untrusted input; the size is checked before anything is allocated. |
 
 ### Blobs
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `txGasBreakdown`, which returns both sides of the EIP-7623 comparison and how much execution gas fits under the floor for free.
+
 ## 0.2.0
 
 ### Fixed

@@ -6,9 +6,9 @@ const INITCODE_WORD_COST = 2;
 
 // EIP-2028 counts a zero byte as one token and a non-zero byte as four.
 export function calldataTokens(data: Uint8Array): number {
-  let tokens = 0;
-  for (const b of data) tokens += b === 0 ? 1 : 4;
-  return tokens;
+  let zeros = 0;
+  for (let i = 0; i < data.length; i++) if (data[i] === 0) zeros++;
+  return zeros + 4 * (data.length - zeros);
 }
 
 // Calldata cost before execution, pre-Pectra: 4 gas per zero byte, 16 per non-zero.

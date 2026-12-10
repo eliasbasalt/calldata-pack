@@ -91,6 +91,20 @@ Pass your own batch as a hex file, and the base fee and blob base fee in gwei: `
 | `blobGas(data)` | Blob gas for posting `data` with `packBlobs`: 131,072 per blob. Priced by the blob base fee, not the normal base fee. |
 | `BLOB_BYTES`, `BLOB_CAPACITY`, `GAS_PER_BLOB` | 131,072; 126,976; 131,072. |
 
+## Performance
+
+One thread, Node 26, on a 6-core Zen 2 desktop CPU, over an 8 MB batch of ABI-style data with one byte in four non-zero. Reproduce with `node examples/bench.ts`.
+
+| Step | Time | Throughput |
+| --- | ---: | ---: |
+| `calldataTokens` | 24 ms | 330 MB/s |
+| `compressZeros` | 126 ms | 63 MB/s |
+| `decompressZeros` | 174 ms | 46 MB/s |
+| `packBlobs` (5.2 MB, 42 blobs) | 20 ms | 250 MB/s |
+| `unpackBlobs` | 21 ms | 235 MB/s |
+
+A blob-sized batch takes well under a millisecond at every step.
+
 ## When zero-run encoding costs more
 
 An encoded run is always two bytes: `0x00`, which is 1 token, and a non-zero length byte, which is 4. That's 5 tokens whatever the length, while a raw run of k zeros costs k tokens. So runs of 1 to 4 zeros get more expensive, 5 breaks even, and anything longer saves. A 31-byte run of ABI padding drops from 31 tokens to 5.

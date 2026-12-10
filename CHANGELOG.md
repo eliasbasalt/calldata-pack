@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- `calldataTokens`, and so `calldataGas` and `txGas`, counts zero bytes with an indexed loop instead of an iterator: about 4.5 times faster, 330 MB/s instead of 73.
+
+### Added
+
+- `examples/bench.ts` and a Performance section in the README.
+
 ## 0.2.0
 
 ### Fixed

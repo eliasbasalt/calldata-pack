@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- CI also runs on Node 23.6, the minimum in `engines`, so that promise stays tested.
+
 ## 0.2.0
 
 ### Fixed
